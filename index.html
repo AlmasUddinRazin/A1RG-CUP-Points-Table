@@ -301,6 +301,7 @@ canvas#cv{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;
       <label class="f">Logo</label><select id="pLogo"><option value="tour">Tournament logo</option><option value="auto">PUBG Mobile Esports (white on dark, black on light)</option><option value="white">PUBG Mobile Esports, white</option><option value="black">PUBG Mobile Esports, black</option><option value="none">No logo</option></select>
       <div id="tlBox">
         <input id="pLogoUrl" placeholder="Own logo link (optional, replaces the built-in tournament logo)">
+        <div style="margin-top:8px"><b style="font-size:13px">Official poster background</b><br><input type="file" id="pBgFile" accept="image/*"> <button type="button" id="pBgClear" class="btn">Use default</button> <span id="pBgStat" style="font-size:12px;opacity:.8"></span></div>
         <label class="f">Logo size</label><input type="range" id="tlS" min="0.3" max="3" step="0.01">
         <label class="f">Logo left / right</label><input type="range" id="tlX" min="-400" max="1600" step="1">
         <label class="f">Logo up / down</label><input type="range" id="tlY" min="-300" max="1700" step="1">
@@ -764,7 +765,7 @@ const viewTag=()=>viewM?'match-'+viewM:(viewD?'day-'+viewD:'overall');
 
 /* =====================  POSTER v2  ===================== */
 const BACKDROPS=[
- {id:'official',name:'Official',mode:'dark',c1:'#7a0d12',c2:'#120203',pat:'none',glow:'#c1121f',img:'assets/bg-community-stars.jpg'},
+ {id:'official',name:'Official',mode:'dark',c1:'#7a0d12',c2:'#120203',pat:'none',glow:'#c1121f',img:'https://raw.githubusercontent.com/AlmasUddinRazin/website-assets/e69479e2b3b1fb0c39a14ab021099628c5eb8484/bg.png',img2:'assets/bg-community-stars.jpg'},
  {id:'carbon',  name:'Carbon',     mode:'dark', c1:'#0d1119', c2:'#05060a', pat:'diag', glow:'acc'},
  {id:'midnight',name:'Midnight',   mode:'dark', c1:'#10204a', c2:'#050a1a', pat:'grid', glow:'#3b82f6'},
  {id:'crimson', name:'Crimson',    mode:'dark', c1:'#2e0b14', c2:'#0a0306', pat:'diag', glow:'#ef4444'},
@@ -793,10 +794,15 @@ function rrPath(x,px,py,w,h,r){ r=Math.min(r,h/2,w/2); x.beginPath(); x.moveTo(p
 
 let OFFBG=null;
 const isOff=()=>S.cfg.bd==='official';
-function ensureBg(bd){ if(!bd.img||OFFBG) return Promise.resolve(); return new Promise(r=>{ const i=new Image(); i.onload=()=>{ OFFBG=i; r(); }; i.onerror=()=>r(); i.src=bd.img; }); }
+async function ensureBg(bd){ if(!bd.img||OFFBG) return; const st=t=>{ const e=document.getElementById('pBgStat'); if(e) e.textContent=t; };
+  const t=(u,n)=>new Promise(r=>{ const i=new Image(); if(!/^data:/.test(u)) i.crossOrigin='anonymous'; i.onload=()=>{ OFFBG=i; st('Background: '+n); r(true); }; i.onerror=()=>r(false); i.src=u; });
+  const mine=await idbGet('offbg'); if(mine&&await t(mine,'your uploaded file')) return;
+  if(await t(bd.img,'GitHub link')) return; if(await t(bd.img2,'assets folder')) return; st('Background could not be loaded - upload the file here'); }
+$('pBgFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=async()=>{ await idbPut('offbg',r.result); OFFBG=null; drawPoster(); }; r.readAsDataURL(f); };
+$('pBgClear').onclick=async()=>{ await idbPut('offbg',null); OFFBG=null; drawPoster(); };
 function goldGrad(x,y0,y1){ const g=x.createLinearGradient(0,y0,0,y1); g.addColorStop(0,'#fff6cf'); g.addColorStop(.45,'#f0c25a'); g.addColorStop(1,'#b9801f'); return g; }
 function drawBackdrop(x,W,H,bd,acc){
-  if(bd.img&&OFFBG&&H/W>1.1){ x.drawImage(OFFBG,0,0,W,H); return; }
+  if(bd.img&&OFFBG&&H/W>1.1){ const k=Math.max(W/OFFBG.width,H/OFFBG.height), w=OFFBG.width*k, h=OFFBG.height*k; x.drawImage(OFFBG,(W-w)/2,(H-h)/2,w,h); return; }
   const dark=bd.mode==='dark', glow=bd.glow==='acc'?acc:bd.glow, glow2=bd.glow2||glow;
   let g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,bd.c1); g.addColorStop(1,bd.c2); x.fillStyle=g; x.fillRect(0,0,W,H);
   let r=x.createRadialGradient(W*.1,0,0,W*.1,0,W*.62); r.addColorStop(0,hexA(glow,dark?.36:.30)); r.addColorStop(1,hexA(glow,0)); x.fillStyle=r; x.fillRect(0,0,W,H);
