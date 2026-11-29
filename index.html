@@ -1073,8 +1073,8 @@ async function drawCastPoster(){
   x.save(); rrPath(x,hx,hy,hw,hh,6); x.fillStyle=T.panel; x.fill(); x.lineWidth=2; x.strokeStyle=hexA(acc,.7); x.stroke(); x.clip();
   x.save(); x.beginPath(); x.moveTo(hx,hy); x.lineTo(hx+pw,hy); x.lineTo(hx+pw-44,hy+hh); x.lineTo(hx,hy+hh); x.closePath(); x.clip();
   if(pimgs.length){ const n=pimgs.length, cw=(pw-22)/n, adjAll=(S.cfg.adj||{})[norm(heroName)]||{}, cards=(S.cfg.heroStyle||'cards')==='cards', ad=p=>Object.assign({dx:0,dy:0,s:1},adjAll[norm(p.name)]);
-    if(cards){ pimgs.forEach((p,i)=>{ const a=ad(p), im=p.img, c0=hx+i*cw, cwi=i===n-1?hx+pw-c0:cw, r=Math.max(cw/im.width,hh/im.height)*a.s, w=im.width*r, h=im.height*r;
-        x.save(); x.beginPath(); x.rect(c0+1,hy,cwi-1,hh); x.clip(); if(im._cut){ const bg=x.createLinearGradient(c0,hy,c0,hy+hh); bg.addColorStop(0,hexA(acc,.55)); bg.addColorStop(1,dark?'#0b0f2a':shade(acc,.2)); x.fillStyle=bg; } else x.fillStyle=dark?'#141a3a':'#dfe6f2'; x.fillRect(c0,hy,cwi,hh); x.drawImage(im,c0+(cw-w)/2+a.dx*cw,hy+a.dy*hh,w,h); x.restore();
+    if(cards){ pimgs.forEach((p,i)=>{ const a=ad(p), im=p.img, c0=Math.round(hx+i*cw), cwi=(i===n-1?hx+pw:Math.round(hx+(i+1)*cw)+1)-c0, r=Math.max(cwi/im.width,hh/im.height)*(im._cut?a.s:Math.max(a.s,1)), w=im.width*r, h=im.height*r, ox=im._cut?a.dx*cw:Math.max(-(w-cwi)/2,Math.min((w-cwi)/2,a.dx*cw)), oy=im._cut?a.dy*hh:Math.max(-(h-hh),Math.min(0,a.dy*hh));
+        x.save(); x.beginPath(); x.rect(c0,hy,cwi,hh); x.clip(); { const bg=x.createLinearGradient(c0,hy,c0,hy+hh); bg.addColorStop(0,hexA(acc,.55)); bg.addColorStop(1,dark?'#0b0f2a':shade(acc,.2)); x.fillStyle=bg; } x.fillRect(c0,hy,cwi,hh); x.drawImage(im,c0+(cwi-w)/2+ox,hy+oy,w,h); x.restore();
         phBoxes.push({name:p.name,x:c0,y:hy,w:cw,h:hh,cw,hh}); }); }
     else{ const order=[...Array(n).keys()].sort((a,b)=>Math.abs(b-(n-1)/2)-Math.abs(a-(n-1)/2));
       order.forEach(i=>{ const p=pimgs[i], a=ad(p), im=p.img, r=Math.min(cw*1.5/im.width,hh*1.08/im.height)*a.s, w=im.width*r, h=im.height*r, cx=hx+cw*(i+.5)+a.dx*cw, y=hy+hh-h+a.dy*hh; x.drawImage(im,cx-w/2,y,w,h); phBoxes.push({name:p.name,x:cx-w/2,y,w,h,cw,hh}); }); }
