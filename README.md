@@ -101,3 +101,10 @@ Poster tab → Photo type "Individual players":
   - Drive: the website asks for the list of pictures of ONE team (names + version), and downloads a picture only if this device has never seen that version. Pictures are stored on the device (IndexedDB), so the next poster is instant. Replaced pictures are noticed automatically.
   - Website: the poster form (14 backdrop previews) is no longer rebuilt on every sync, only when the Poster tab is open and the colour changed.
 - Update: replace all of Code.gs (set `ADMIN_KEY` again) → Deploy → Manage deployments → pencil → New version. Replace index.html, Ctrl+F5.
+
+## v8 — Official poster background + golden theme
+
+- New default look **Official**: your `bg.png` is the background of the Broadcast result poster and the Slot poster (both now portrait 1440×1700). Gold text/plates; the accent is still changeable, the Official background can be switched in "Background".
+- **Upload `assets/bg-community-stars.jpg` to the GitHub repo** (an `assets` folder next to `index.html`). Without it the poster falls back to a plain red gradient.
+- The official logos (PUBG Mobile Esports, tournament, Krafton, Enigma…) are already in the picture, so in this look the site's own logo, tournament name and credit line are not drawn. Other backgrounds work as before.
+- Status colours (green/red) are off by default in this look; the "Wide" layout keeps the old behaviour.
