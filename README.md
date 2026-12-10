@@ -108,3 +108,29 @@ Poster tab → Photo type "Individual players":
 - **Upload `assets/bg-community-stars.jpg` to the GitHub repo** (an `assets` folder next to `index.html`). Without it the poster falls back to a plain red gradient.
 - The official logos (PUBG Mobile Esports, tournament, Krafton, Enigma…) are already in the picture, so in this look the site's own logo, tournament name and credit line are not drawn. Other backgrounds work as before.
 - Status colours (green/red) are off by default in this look; the "Wide" layout keeps the old behaviour.
+
+## v9 — Semi Finals, Sunset background, slot list with map cut-outs
+
+- Code.gs: round 5 "Semi Finals" (tab `Semi Finals`, 5 matches to start; change matches/maps on the website, Round format). New `MAP_FOLDER_ID` + actions `maps` / `mapimg`.
+- Map pictures: put files in one Drive folder: `Erangel.png`, `Miramar.png`, `Rondo.png`; several looks = `erangel1.0.png`, `erangel2.0.png` (or a sub-folder named Erangel with any files). Paste the folder ID into `MAP_FOLDER_ID`, redeploy (New version). Pick the look per map in Poster > Map pictures.
+- New background "Sunset" (assets/background_554x554.jpg is the fallback copy). Round 5 uses it by default.
+- Slot poster (Official/Sunset backgrounds): GROUP title, date/time/teams boxes, 8+8 slot list, and one row of map cut-outs (one card per match, 1-8).
+
+## v9.1 — Group names, more slot styles
+
+- Groups can have their own name. The sheet header cell may be `Group Dominance` (no number: numbered automatically in tab order, continuing after the previous round) or `Group 49 - Dominance` (keeps number 49). Edit the name in Match desk > Group details > "Group name"; it is written into the header cell and shown on every poster instead of "Group 49".
+- Slot poster styles (Poster > Slot list style): Rows, Broadcast plates, Big tiles. All colours follow the accent colour/background.
+- MAP_FOLDER_ID is set to the map folder (sub-folders named Erangel / Miramar / Rondo).
+
+## v10 — Logo tiles, fonts, faster big files
+
+- Slot style "Big tiles with team logos": 4x4 tiles, team logo (from the Team Logos Drive folder, file name = team name) with the name under it; teams without a logo get a monogram. All logos load in a few batched calls and are cached on the device.
+- Fonts (Poster > Fonts): title font, text font + weight (normal / semi-bold / bold / extra-bold / black), map-name font. Designing, casual/professional and brush fonts. A font is downloaded only when picked.
+- Big files: pictures from Drive (up to 15 MB) and your own uploaded background are shrunk on your device (WebP, transparency kept) before they are stored, so the posters stay fast. Redeploy Code.gs (New version) for the batch endpoints.
+
+## v10.1
+
+- Background now has a built-in fallback copy (loaded only if your upload, the GitHub link and the assets folder all fail). Status line under "Official poster background" says which one is used.
+- If no official background loads, the site draws its own tournament logo (top) and credit (bottom) so the poster never looks empty.
+- New slot styles: "Logo badges (4x4, name plate)" and "Logo rows (2 columns)".
+- Map cards without a Drive picture get a patterned placeholder with the map's initial.
