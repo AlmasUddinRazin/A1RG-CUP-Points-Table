@@ -308,7 +308,7 @@ canvas#cv{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;
       <div id="tlBox">
         <input id="pLogoUrl" placeholder="Own logo link (optional, replaces the built-in tournament logo)">
         <div style="margin-top:8px"><b style="font-size:13px">Official poster background</b><br><input type="file" id="pBgFile" accept="image/*"> <button type="button" id="pBgClear" class="btn">Use default</button> <span id="pBgStat" style="font-size:12px;opacity:.8"></span></div>
-        <div id="pMapBox" style="margin-top:8px;display:none"><b style="font-size:13px">Map pictures (Drive)</b> <button type="button" id="pMapRefresh" class="btn">Reload from Drive</button><div style="margin:4px 0"><span class="note">Map name font</span> <select id="pFontM"></select> <select id="pFontMW" title="Weight"></select> <span class="note">size</span> <input type="range" id="pMapSize" min="60" max="150" value="100" style="width:110px;vertical-align:middle"></div><div id="pMapSel" style="margin-top:4px"></div><span id="pMapStat" style="font-size:12px;opacity:.8"></span></div>
+        <div id="pMapBox" style="margin-top:8px;display:none"><b style="font-size:13px">Map pictures (Drive)</b> <button type="button" id="pMapRefresh" class="btn">Reload from Drive</button><div style="margin:4px 0"><span class="note">Map name font</span> <select id="pFontM"></select> <select id="pFontMW" title="Weight"></select> <span class="note">size</span> <input type="range" id="pMapSize" min="60" max="150" value="100" style="width:110px;vertical-align:middle"></div><div style="margin:4px 0"><span class="note">Team logos:</span> <label class="note"><input type="checkbox" id="pLgCircle"> circle behind logo</label> <label class="note"><input type="checkbox" id="pLgCut"> remove logo background (AI)</label> <span class="note">size</span> <input type="range" id="pLgSize" min="50" max="140" value="100" style="width:110px;vertical-align:middle"></div><div id="pLgStat" class="note" style="margin-bottom:2px"></div><div id="pMapSel" style="margin-top:4px"></div><span id="pMapStat" style="font-size:12px;opacity:.8"></span></div>
         <label class="f">Logo size</label><input type="range" id="tlS" min="0.3" max="3" step="0.01">
         <label class="f">Logo left / right</label><input type="range" id="tlX" min="-400" max="1600" step="1">
         <label class="f">Logo up / down</label><input type="range" id="tlY" min="-300" max="1700" step="1">
@@ -874,9 +874,9 @@ async function ensureFont(n){ const f=FONT_BY[n]; if(!f||fontReady[n]) return; f
 async function loadPosterFonts(){ const c=S.cfg, t=c.fT||'Barlow Condensed'; await Promise.all([ensureFont(c.fD||'Anton'),(t!=='Barlow Condensed'||(c.fW&&c.fW!=='auto'))?ensureFont(t):0,ensureFont(c.fM||'Kaushan Script')]); }
 function initFontUI(){ const opts=sel=>Object.keys(FGROUP).map(g=>`<optgroup label="${FGROUP[g]}">${FONTS.filter(f=>f.g===g).map(f=>`<option>${f.n}</option>`).join('')}</optgroup>`).join(''), wopts=FWEIGHTS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
   ['pFontD','pFontT','pFontM'].forEach(id=>$(id).innerHTML=opts()); ['pFontDW','pFontW','pFontMW'].forEach(id=>$(id).innerHTML=wopts);
-  const map={pFontD:'fD',pFontDW:'fDW',pFontT:'fT',pFontW:'fW',pFontM:'fM',pFontMW:'fMW'}; $('pMapSize').oninput=e=>{ S.cfg.mapSize=+e.target.value; save(); drawPoster(); }; Object.keys(map).forEach(id=>{ $(id).onchange=e=>{ S.cfg[map[id]]=e.target.value; save(); drawPoster(); }; });
-  $('pFontReset').onclick=()=>{ ['fD','fDW','fT','fW','fM','fMW','mapSize'].forEach(k=>delete S.cfg[k]); save(); syncFontUI(); drawPoster(); }; syncFontUI(); }
-function syncFontUI(){ const c=S.cfg; $('pFontD').value=c.fD||'Anton'; $('pFontDW').value=c.fDW||'auto'; $('pFontT').value=c.fT||'Barlow Condensed'; $('pFontW').value=c.fW||'auto'; $('pFontM').value=c.fM||'Kaushan Script'; $('pFontMW').value=c.fMW||'auto'; $('pMapSize').value=c.mapSize||100; }
+  const map={pFontD:'fD',pFontDW:'fDW',pFontT:'fT',pFontW:'fW',pFontM:'fM',pFontMW:'fMW'}; $('pLgCircle').onchange=e=>{ S.cfg.lgCircle=e.target.checked; save(); drawPoster(); }; $('pLgCut').onchange=e=>{ S.cfg.lgCut=e.target.checked; lgStat(''); save(); drawPoster(); }; $('pLgSize').oninput=e=>{ S.cfg.lgSize=+e.target.value; save(); drawPoster(); }; $('pMapSize').oninput=e=>{ S.cfg.mapSize=+e.target.value; save(); drawPoster(); }; Object.keys(map).forEach(id=>{ $(id).onchange=e=>{ S.cfg[map[id]]=e.target.value; save(); drawPoster(); }; });
+  $('pFontReset').onclick=()=>{ ['fD','fDW','fT','fW','fM','fMW','mapSize','lgCircle','lgSize','lgCut'].forEach(k=>delete S.cfg[k]); save(); syncFontUI(); drawPoster(); }; syncFontUI(); }
+function syncFontUI(){ const c=S.cfg; $('pFontD').value=c.fD||'Anton'; $('pFontDW').value=c.fDW||'auto'; $('pFontT').value=c.fT||'Barlow Condensed'; $('pFontW').value=c.fW||'auto'; $('pFontM').value=c.fM||'Kaushan Script'; $('pFontMW').value=c.fMW||'auto'; $('pMapSize').value=c.mapSize||100; $('pLgCircle').checked=c.lgCircle===true; $('pLgCut').checked=c.lgCut===true; $('pLgSize').value=c.lgSize||100; }
 async function drawPoster(){ await loadPosterFonts(); return (()=>{ const cast=S.cfg.ptype!=='slots'&&layoutOf()==='cast', cv=$('cv'), off=isOff(), pt=isPort(), sl=S.cfg.ptype==='slots', w=(cast||(sl&&pt))?1440:1920, h=cast?(off?1700:1800):(sl&&pt)?1700:1080; $('pMapBox').style.display=sl?'':'none'; $('pSlotStyleBox').style.display=sl&&pt?'':'none'; $('pSlotStyle').value=S.cfg.slotStyle||'rows'; if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; }
   return S.cfg.ptype==='slots'?drawSlotPoster():cast?drawCastPoster():drawResultPoster(); })(); }
 async function drawResultPoster(){
@@ -973,6 +973,7 @@ async function logosFor(names){ const idx=await logoIndex(), out={}, need=[];
   const parts=[]; for(let i=0;i<need.length;i+=5) parts.push(need.slice(i,i+5));
   await Promise.all(parts.map(async part=>{ try{ const j=await api('imgs',{ids:part.map(p=>p.ent.id).join(',')});
     for(const p of part){ const it=(j.items||{})[p.ent.id]; if(!it){ out[p.n]=null; continue; } let blob=await shrinkBlob(await (await fetch(`data:${it.mime};base64,${it.data}`)).blob(),700); idbPut(p.ik,blob); logoMem[p.ik]=await imgFromData(URL.createObjectURL(blob)); out[p.n]=logoMem[p.ik]; } }catch(e){ part.forEach(p=>{ out[p.n]=null; }); } }));
+  if(S.cfg.lgCut) for(const n of names){ const ent=idx[norm(n)]; if(out[n]&&ent) out[n]=await logoCutFor('img|'+ent.id+'|'+ent.v,out[n]); }
   return out; }
 function fillMapSel(names){ const L=mapMeta.data||{}, uniq=[...new Set(names.filter(Boolean).map(mapKey))], key=uniq.join(',')+'|'+uniq.map(k=>(L[k]||[]).map(e=>e.id).join('.')).join('/')+'|'+JSON.stringify(S.cfg.mapPick||{});
   const box=$('pMapSel'); if(box.dataset.k!==key){ box.dataset.k=key; box.innerHTML=uniq.map(k=>{ const arr=L[k]||[], nm=names.find(n=>mapKey(n)===k), cur=(S.cfg.mapPick||{})[k]; return `<label class="inl note" style="margin-right:12px">${esc(nm)} <select data-mk="${k}" ${arr.length?'':'disabled'}>${arr.length?arr.map(e=>`<option value="${e.id}" ${e.id===cur?'selected':''}>${esc(e.label)}</option>`).join(''):'<option>no picture found</option>'}</select></label>`; }).join(''); }
@@ -998,8 +999,10 @@ async function drawSlotPortrait(x,o){ const {W,H,acc,T,g,info,N,logoImg,baked,my
   const sty=S.cfg.slotStyle||'rows', ink2=ink(acc);
   const wrap=(txt,maxW,fs0)=>{ x.font=`700 ${fs0}px "Barlow Condensed"`; const w0=x.measureText(txt).width; if(w0<=maxW) return {lines:[txt],fs:fs0}; if(w0*.72<=maxW) return {lines:[txt],fs:Math.floor(fs0*maxW/w0)}; const w=txt.split(' '); if(w.length>1){ let best=null; for(let k=1;k<w.length;k++){ const a=w.slice(0,k).join(' '), b=w.slice(k).join(' '), m=Math.max(x.measureText(a).width,x.measureText(b).width); if(!best||m<best.m) best={a,b,m}; } return {lines:[best.a,best.b],fs:Math.min(fs0,Math.floor(fs0*maxW/best.m))}; } return {lines:[txt],fs:Math.floor(fs0*maxW/w0)}; };
   const useLg=sty==='tiles'||sty==='badges'||sty==='logorows', lg=useLg&&S.cfg.apiUrl?await logosFor(Object.values(by).filter(Boolean)):{}; if(my!==drawing) return;
-  const logoAt=(lx,ly,LS,nm)=>{ const im=lg[nm]; x.save(); x.beginPath(); x.arc(lx,ly,LS/2+6,0,7); x.fillStyle='rgba(255,255,255,.12)'; x.fill(); x.lineWidth=2; x.strokeStyle=hexA(acc,.6); x.stroke(); x.restore();
-    if(im){ const k=Math.min(LS/im.width,LS/im.height); x.drawImage(im,lx-im.width*k/2,ly-im.height*k/2,im.width*k,im.height*k); } else { const ini=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase(); x.textAlign='center'; x.textBaseline='middle'; x.fillStyle=goldGrad(x,ly-20,ly+20); x.font='400 '+Math.round(LS*.42)+'px Anton'; x.fillText(ini,lx,ly+2); } };
+  const logoAt=(lx,ly,LS0,nm)=>{ const im=lg[nm], circ=S.cfg.lgCircle===true, LS=LS0*(S.cfg.lgSize||100)/100*(circ?1:1.2);
+    if(circ){ x.save(); x.beginPath(); x.arc(lx,ly,LS0/2+6,0,7); x.fillStyle='rgba(255,255,255,.12)'; x.fill(); x.lineWidth=2; x.strokeStyle=hexA(acc,.6); x.stroke(); x.restore(); }
+    if(im){ const k=Math.min(LS/im.width,LS/im.height); x.save(); if(!circ){ x.shadowColor='rgba(0,0,0,.55)'; x.shadowBlur=14; x.shadowOffsetY=4; } x.drawImage(im,lx-im.width*k/2,ly-im.height*k/2,im.width*k,im.height*k); x.restore(); }
+    else { if(!circ){ x.save(); x.beginPath(); x.arc(lx,ly,LS0/2+4,0,7); x.lineWidth=2; x.strokeStyle=hexA(acc,.45); x.stroke(); x.restore(); } const ini=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase(); x.textAlign='center'; x.textBaseline='middle'; x.fillStyle=goldGrad(x,ly-20,ly+20); x.font='400 '+Math.round(LS0*.42)+'px Anton'; x.fillText(ini,lx,ly+2); } };
   if(sty==='badges'){ const tc=cnt>12?4:cnt>6?3:2, trn=Math.ceil(cnt/tc), tg=16, tw=(1300-tg*(tc-1))/tc, th=Math.min(230,(bottom-top-tg*(trn-1))/trn), ns=Math.min(48,th*.3), LS=Math.min((th-ns)*.72,112);
     for(let i=0;i<cnt;i++){ const s=smin+i, c=i%tc, r=Math.floor(i/tc), tx=70+c*(tw+tg), ty=top+r*(th+tg), nm=by[s];
       x.save(); rrPath(x,tx,ty,tw,th,14); x.clip(); x.fillStyle=nm?panel:'rgba(18,4,16,.30)'; x.fillRect(tx,ty,tw,th);
@@ -1030,9 +1033,7 @@ async function drawSlotPortrait(x,o){ const {W,H,acc,T,g,info,N,logoImg,baked,my
       x.save(); rrPath(x,tx,ty,tw,th,14); x.lineWidth=2; x.strokeStyle=nm?hexA(acc,.7):'rgba(255,255,255,.12)'; x.stroke(); x.restore();
       x.textAlign='center'; x.textBaseline='middle';
       if(nm){ const lx=tx+tw/2, ly=ty+10+LS/2, im=lg[nm];
-        x.save(); x.beginPath(); x.arc(lx,ly,LS/2+6,0,7); x.fillStyle='rgba(255,255,255,.12)'; x.fill(); x.lineWidth=2; x.strokeStyle=hexA(acc,.55); x.stroke(); x.restore();
-        if(im){ const k=Math.min(LS/im.width,LS/im.height); x.drawImage(im,lx-im.width*k/2,ly-im.height*k/2,im.width*k,im.height*k); }
-        else{ const ini=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,3).toUpperCase(); x.fillStyle=goldGrad(x,ly-20,ly+20); x.font='400 '+Math.round(LS*.42)+'px Anton'; x.fillText(ini,lx,ly+2); }
+        logoAt(lx,ly,LS,nm);
         const ny0=ty+10+LS+14, nh=ty+th-6-ny0, wv=wrap(nm.toUpperCase(),tw-26,Math.min(34,nh*.8)), fs=wv.lines.length>1?Math.min(wv.fs,Math.floor(nh/2.1)):wv.fs;
         x.font=`700 ${fs}px "Barlow Condensed"`; x.fillStyle='#fff'; wv.lines.forEach((ln,k)=>x.fillText(ln,tx+tw/2,ny0+nh/2+(k-(wv.lines.length-1)/2)*fs*1.05)); }
       else{ x.fillStyle=T.sub; x.globalAlpha=.5; x.font='600 24px "Barlow Condensed"'; x.letterSpacing='4px'; x.fillText('OPEN SLOT',tx+tw/2,ty+th/2+10); x.letterSpacing='0px'; x.globalAlpha=1; }
@@ -1173,6 +1174,17 @@ async function runCut(k,img){ cutStat='Removing background… the first time it 
     cutBlob[k]=out; await idbPut(k,out); cutMem[k]=await mkCut(out); }
   catch(e){ cutFail[k]=1; cutErr='Background remover failed: '+(e&&e.message||e)+'. Check the internet connection and try again.'; toast(cutErr,true); }
   finally{ delete cutBusy[k]; cutStat=''; showCutStat(); drawPoster(); } }
+/* AI background remover for team logos (same engine as the player photos); each result is cached on the device */
+const lgCutMem={}, lgCutBusy={}, lgQueue=[]; let lgRun=false;
+const lgStat=t=>{ const e=$('pLgStat'); if(e) e.textContent=t||''; };
+async function logoCutFor(ik,img){ if(!S.cfg.lgCut||!img||img._cut) return img; if(lgCutMem[ik]) return lgCutMem[ik]; const st=await idbGet('lgcut|'+ik); if(st) return lgCutMem[ik]=await mkCut(st);
+  if(!lgCutBusy[ik]&&!cutFail['lg'+ik]){ lgCutBusy[ik]=1; lgQueue.push([ik,img]); pumpLg(); } return img; }
+async function pumpLg(){ if(lgRun) return; lgRun=true;
+  try{ while(lgQueue.length){ const [ik,img]=lgQueue.shift(); lgStat(`Removing logo backgrounds… ${lgQueue.length+1} left (the first time it downloads the AI model, about 40 MB)`);
+      try{ const mod=await loadRB(), fn=mod.removeBackground||mod.default; const out=await fn(await imgToBlob(img),{model:'isnet_fp16',output:{format:'image/png'}}); await idbPut('lgcut|'+ik,out); lgCutMem[ik]=await mkCut(out); }
+      catch(e){ cutFail['lg'+ik]=1; lgStat('Logo background remover failed: '+(e&&e.message||e)); toast('Logo background remover failed. Check the internet connection.',true); }
+      delete lgCutBusy[ik]; drawPoster(); } }
+  finally{ lgRun=false; if(!lgQueue.length&&!/failed/.test(($('pLgStat')||{}).textContent||'')) lgStat('Logo backgrounds removed ✔'); } }
 const tintMemo=new Map();
 function tintImg(im,col){ const k=im.src+col; if(tintMemo.has(k)) return tintMemo.get(k); const c=document.createElement('canvas'); c.width=im.naturalWidth||im.width; c.height=im.naturalHeight||im.height; const g=c.getContext('2d'); g.drawImage(im,0,0); g.globalCompositeOperation='source-in'; g.fillStyle=col; g.fillRect(0,0,c.width,c.height); tintMemo.set(k,c); return c; }
 async function brandLogo(dark){ const lg=S.cfg.logo||'tour'; if(lg==='none') return null;
