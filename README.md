@@ -134,3 +134,39 @@ Poster tab → Photo type "Individual players":
 - If no official background loads, the site draws its own tournament logo (top) and credit (bottom) so the poster never looks empty.
 - New slot styles: "Logo badges (4x4, name plate)" and "Logo rows (2 columns)".
 - Map cards without a Drive picture get a patterned placeholder with the map's initial.
+
+## v10.2 — Logos without circle, pictures of any size
+
+- Team logos have no circle by default (transparent PNG logos look cleanest). Poster > Map pictures > "Team logos": tick "circle behind logo" to bring it back, and the size slider scales the logos (50-140%).
+- Pictures of ANY size: files up to 4 MB are sent as they are; bigger ones (25 MB, 60 MB...) are resized by Google Drive itself, so nothing is rejected any more. One-time step: in the Apps Script editor choose `authorizeBigPictures` > Run > Review permissions > Allow.
+
+## Full setup checklist (everything in one place)
+
+1. Apps Script: paste `apps-script/Code.gs`, set `ADMIN_KEY`, deploy as Web app (execute as you, access: anyone) > New version after every change.
+2. Run `authorizeBigPictures` once (needed for pictures over 4 MB).
+3. GitHub repo: upload `index.html` and the `assets/` folder (assets/bg-community-stars.jpg, assets/background_554x554.jpg) next to it.
+4. Drive folders (IDs are already in Code.gs): Team Photos (one folder per team, player pictures inside), Team Logos (`team-name.png`), Map Photos (`Erangel`, `Miramar`, `Rondo` files or sub-folders).
+5. Open the site, Ctrl+Shift+R, enter the Web app URL and passcode in Settings.
+
+## v10.3 — AI background remover for team logos
+
+- Poster > Map pictures > Team logos > "remove logo background (AI)": removes the background of every team logo with the same AI remover used for player photos. First use downloads the AI model (about 40 MB); after that each logo result is cached on the device. Player photos keep their own remover (Edit photos > Remove background).
+
+
+# v11 - Events (Tournament 1, scrims, weekly)
+
+**Events button (top bar)** lists every tournament / scrim / week. Your finished tournament is saved as **Tournament 1**:
+- **Archive** freezes it (sheet sync off, still viewable, posters still work) and saves a copy of its Google Sheet in Drive (needs the new Code.gs).
+- **Re-open to edit** un-archives. **Use as template** makes a new event with the same look/fonts/logo settings but no teams or results.
+- **Export / Import file**: browser storage can be cleared, so export Tournament 1 once and keep the file safe.
+
+**New scrim / week**: Events -> name it (Week 1), pick *Weekly scrims* or *1-day scrim*, optionally copy the look from another event, create.
+Each event has its OWN sheet:
+1. In Google Sheets: File -> Make a copy of your sheet. Delete the old teams/results tabs you don't need.
+2. In the copy: Extensions -> Apps Script -> paste the new Code.gs. Set `ADMIN_KEY`, and `MODE: 'scrim'`. Deploy -> New deployment -> Web app (Anyone). Copy the URL.
+3. Paste URL + passcode in Settings of the new event (or in the create form).
+4. Add a roster tab: sheet menu **A1RG -> New roster tab (Week / Scrim)** and name it e.g. `Week 1`. In scrim mode any tab called `<Name> - Playing` becomes a round (Week 1 - Playing, Week 2 - Playing...).
+5. Paste teams, then use the same Match Desk, Standings, **Poster -> Slot list / Professional (broadcast) result / Normal (wide) result** as before.
+Run `authorizeBigPictures` once in each new script if you use photos over 4 MB.
+
+**Later growth (Supabase / Cloudflare)**: the event storage is isolated in one small block (evStore/evLoad/evDrop) so it can move to a database later.
